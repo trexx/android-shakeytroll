@@ -106,9 +106,9 @@ reverse-engineering docs under [`docs/`](docs/):
 | | Version |
 |---|---|
 | Android compile/target/**min** SDK | compileSdk = 37.2; minSdk/targetSdk = 36 (Android 16) |
-| Android Gradle Plugin | see `build.gradle` (Renovate keeps it current) |
+| Android Gradle Plugin | see `gradle/libs.versions.toml` (Renovate keeps it current) |
 | Gradle | see `gradle/wrapper/gradle-wrapper.properties` (committed wrapper) |
-| Kotlin / Compose compiler plugin | see `build.gradle` (Kotlin ships with AGP 9 — no separate Kotlin plugin) |
+| Kotlin / Compose compiler plugin | see `gradle/libs.versions.toml` (Kotlin ships with AGP 9 — no separate Kotlin plugin) |
 | JDK (runs Gradle, CI, bytecode target) | see `gradle/gradle-daemon-jvm.properties` |
 
 You need the **Android SDK**. The app compiles against the 37.2 minor release, the same platform
@@ -147,7 +147,7 @@ The release build runs R8 with code **and** resource shrinking (~2 MB, versus ~4
 unminified debug APK), so re-verify the BLE flow on-device after changing keep rules.
 
 > `minSdk` is **36**, so the app installs only on **Android 16+** devices. Lower it in
-> `app/build.gradle` if you need older-device support.
+> `app/build.gradle.kts` if you need older-device support.
 
 Debug builds accept a demo flag that fills the UI with fake telemetry — handy for looking at the
 connected screen on an emulator with no BLE hardware:

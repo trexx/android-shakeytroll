@@ -1,6 +1,9 @@
+import java.util.Properties
+
+// Plugin and library versions live in gradle/libs.versions.toml, which Renovate updates.
 plugins {
-    id 'com.android.application' version '9.5.3' apply false
-    id 'org.jetbrains.kotlin.plugin.compose' version '2.5.0' apply false
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.compose) apply false
 }
 
 // gradle/gradle-daemon-jvm.properties is the one place the JDK version and vendor are set. Gradle
@@ -13,14 +16,9 @@ plugins {
 //
 // moonlight-android and android-torrtv read the file the same way, in their root build files, and
 // apply the values with the same two blocks in each module (compileOptions and java.toolchain).
-def daemonJvm = providers.fileContents(layout.projectDirectory.file('gradle/gradle-daemon-jvm.properties'))
-        .asText.map { text ->
-            def props = new Properties()
-            props.load(new StringReader(text))
-            props
-        }.get()
-ext {
-    javaVersion = daemonJvm.getProperty('toolchainVersion') as int
-    // updateDaemonJvm writes the vendor as the name of a JvmVendorSpec constant (ADOPTIUM, AZUL, ...).
-    javaVendor = JvmVendorSpec."${daemonJvm.getProperty('toolchainVendor')}"
-}
+val daemonJvm = providers.fileContents(layout.projectDirectory.file("gradle/gradle-daemon-jvm.properties")).asText
+    .map { text -> Properties().apply { load(text.reader()) } }
+    .get()
+extra["javaVersion"] = daemonJvm.getProperty("toolchainVersion").toInt()
+// updateDaemonJvm writes the vendor as the name of a JvmVendorSpec constant (ADOPTIUM, AZUL, ...).
+extra["javaVendor"] = JvmVendorSpec::class.java.getField(daemonJvm.getProperty("toolchainVendor")).get(null) as JvmVendorSpec
