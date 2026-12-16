@@ -1,7 +1,7 @@
 name: Build Release APK
 
 # Build a sideloadable release APK on demand, and on version tags (v1.0.1, v2.3.0, …).
-# Tag builds take their version from the tag (see app/build.gradle). The APK is signed with the
+# Tag builds take their version from the tag (see app/build.gradle.kts). The APK is signed with the
 # KEYSTORE_* secrets when they're configured and with the auto-generated debug key otherwise
 # (fine for sideloading), uploaded as a workflow artifact together with the R8 mapping file,
 # and — on tag builds — both are attached to the matching GitHub Release.
@@ -22,22 +22,22 @@ jobs:
       - name: Checkout
         uses: trexx/actions/.github/actions/checkout@main
 
-      # compileSdk 37.1 needs platforms;android-37.1, and AGP builds with build-tools 36.0.0
+      # compileSdk 37.2 needs platforms;android-37.2, and AGP builds with build-tools 36.0.0
       # (its default, not the newest published). Installing them up front pins what CI compiles against.
       - name: Set up Android build
         uses: trexx/actions/.github/actions/setup-android@main
         with:
-          packages: 'platforms;android-37.1 build-tools;36.0.0 platform-tools'
+          packages: 'platforms;android-37.2 build-tools;36.0.0 platform-tools'
 
       # If a stable signing key is configured (repo secrets), decode it; otherwise the build
-      # falls back to the debug key (see app/build.gradle).
+      # falls back to the debug key (see app/build.gradle.kts).
       - name: Decode release keystore (if configured)
         id: keystore
         uses: trexx/actions/.github/actions/decode-keystore@main
         with:
           keystore_base64: ${{ secrets.KEYSTORE_BASE64 }}
 
-      # v1.2.3 -> versionName 1.2.3, versionCode 10203 (app/build.gradle). Manual runs keep the
+      # v1.2.3 -> versionName 1.2.3, versionCode 10203 (app/build.gradle.kts). Manual runs keep the
       # dev fallback version.
       - name: Derive version from tag
         if: startsWith(github.ref, 'refs/tags/v')

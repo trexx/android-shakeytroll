@@ -105,20 +105,21 @@ reverse-engineering docs under [`docs/`](docs/):
 
 | | Version |
 |---|---|
-| Android compile/target/**min** SDK | compileSdk = 37.1; minSdk/targetSdk = 36 (Android 16) |
-| Android Gradle Plugin | see `build.gradle` (Renovate keeps it current) |
+| Android compile/target/**min** SDK | compileSdk = 37.2; minSdk/targetSdk = 36 (Android 16) |
+| Android Gradle Plugin | see `gradle/libs.versions.toml` (Renovate keeps it current) |
 | Gradle | see `gradle/wrapper/gradle-wrapper.properties` (committed wrapper) |
-| Kotlin / Compose compiler plugin | see `build.gradle` (Kotlin ships with AGP 9 — no separate Kotlin plugin) |
+| Kotlin / Compose compiler plugin | see `gradle/libs.versions.toml` (Kotlin ships with AGP 9 — no separate Kotlin plugin) |
 | JDK (runs Gradle, CI, bytecode target) | see `gradle/gradle-daemon-jvm.properties` |
 
-You need the **Android SDK**. The app compiles against the 37.1 minor release (Compose 1.13
-requires at least 37.1), packaged as `platforms;android-37.1`, and AGP builds with
+You need the **Android SDK**. The app compiles against the 37.2 minor release, the same platform
+as moonlight-android and android-torrtv (Compose 1.13 requires at least 37.1), packaged as
+`platforms;android-37.2`, and AGP builds with
 **build-tools 36.0.0** (its own default, not the newest published). With the SDK
 licences accepted, AGP fetches whatever is missing during the build; to install them
 up front instead:
 
 ```bash
-sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
+sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
 ```
 
 One JDK, Temurin at the version set in `gradle/gradle-daemon-jvm.properties`, runs the Gradle
@@ -140,13 +141,13 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 ```
 
 The protocol decoding (`ble/SleepytrollProtocol.kt`) and command encoding (`commands/`) are pure
-Kotlin with JUnit tests under `app/src/test/`, fed with the real frames from the protocol notes.
+Kotlin with JUnit 6 (Jupiter) tests under `app/src/test/`, fed with the real frames from the protocol notes.
 
 The release build runs R8 with code **and** resource shrinking (~2 MB, versus ~48 MB for the
 unminified debug APK), so re-verify the BLE flow on-device after changing keep rules.
 
 > `minSdk` is **36**, so the app installs only on **Android 16+** devices. Lower it in
-> `app/build.gradle` if you need older-device support.
+> `app/build.gradle.kts` if you need older-device support.
 
 Debug builds accept a demo flag that fills the UI with fake telemetry — handy for looking at the
 connected screen on an emulator with no BLE hardware:
