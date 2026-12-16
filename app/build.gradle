@@ -25,12 +25,14 @@ def semverCode(String v) {
 
 android {
     namespace = "com.trexx.shakeytroll"
-    // Compose 1.13 (compose-bom 2026.11.x) declares a minimum compile SDK of 37.1 in its AAR
-    // metadata, and a plain `compileSdk = 37` means 37.0, so checkAarMetadata fails. The minor
-    // level only changes which APIs we compile against; minSdk/targetSdk are unaffected.
+    // Platform 37.2 (Android 17 QPR2), the newest stable SDK and the one moonlight-android and
+    // android-torrtv compile against too, so all three need the same platform package. Compose
+    // 1.13 (compose-bom 2026.11.x) declares a minimum compile SDK of 37.1 in its AAR metadata, so
+    // a plain `compileSdk = 37` (meaning 37.0) fails checkAarMetadata. The minor level only
+    // changes which APIs we compile against; minSdk/targetSdk are unaffected.
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
     defaultConfig {
