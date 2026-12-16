@@ -141,7 +141,7 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 ```
 
 The protocol decoding (`ble/SleepytrollProtocol.kt`) and command encoding (`commands/`) are pure
-Kotlin with JUnit tests under `app/src/test/`, fed with the real frames from the protocol notes.
+Kotlin with JUnit 6 (Jupiter) tests under `app/src/test/`, fed with the real frames from the protocol notes.
 
 The release build runs R8 with code **and** resource shrinking (~2 MB, versus ~48 MB for the
 unminified debug APK), so re-verify the BLE flow on-device after changing keep rules.

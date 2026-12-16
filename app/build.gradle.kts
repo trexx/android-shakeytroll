@@ -46,6 +46,12 @@ android {
         versionName = releaseVersion ?: "1.0.0-dev"
         versionCode = releaseVersion?.let(::semverCode) ?: 1
     }
+    testOptions {
+        // JVM unit tests use JUnit 6 (Jupiter), which only runs on the JUnit Platform. There is no
+        // vintage engine on the classpath, so a JUnit 4 test added by mistake would not compile
+        // (no org.junit.Test) rather than being skipped silently.
+        unitTests.all { it.useJUnitPlatform() }
+    }
     lint {
         // CI gates on lintDebug: errors fail the build, warnings stay visible in the HTML report.
         abortOnError = true
@@ -105,5 +111,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
-    testImplementation(libs.junit)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }

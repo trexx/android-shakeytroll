@@ -6,8 +6,8 @@ import com.trexx.shakeytroll.ble.SleepytrollProtocol
 import com.trexx.shakeytroll.ui.components.HeroState
 import com.trexx.shakeytroll.ui.components.formatDuration
 import com.trexx.shakeytroll.ui.components.heroState
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class HeroStateTest {
   private val standby = SleepytrollProtocol.parseStatus("5d03320203000000")!!
