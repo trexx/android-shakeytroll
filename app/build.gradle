@@ -23,6 +23,10 @@ def semverCode(String v) {
     return nums[0] * 10000 + nums[1] * 100 + nums[2]
 }
 
+// The JDK version and vendor from gradle/gradle-daemon-jvm.properties; see the root build.gradle.
+def javaVersion = rootProject.ext.javaVersion as int
+def javaVendor = rootProject.ext.javaVendor
+
 android {
     namespace = "com.trexx.shakeytroll"
     // Platform 37.2 (Android 17 QPR2), the newest stable SDK and the one moonlight-android and
@@ -46,6 +50,10 @@ android {
         // CI gates on lintDebug: errors fail the build, warnings stay visible in the HTML report.
         abortOnError = true
         htmlReport = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.toVersion(javaVersion)
+        targetCompatibility = JavaVersion.toVersion(javaVersion)
     }
     buildFeatures {
         compose = true
@@ -79,24 +87,14 @@ android {
         }
     }
 }
-// gradle/gradle-daemon-jvm.properties is the one place the JDK version and vendor are set. Gradle
-// runs its daemon on that JDK, CI's setup-java reads the same version, and compiling with it here
-// makes the bytecode target match. A toolchain number written here as well would drift from the
-// other two. Change it with `./gradlew updateDaemonJvm --jvm-version=<N> --jvm-vendor=adoptium`,
-// which also refreshes the download URLs in that file.
-def daemonJvm = providers.fileContents(
-        rootProject.layout.projectDirectory.file('gradle/gradle-daemon-jvm.properties'))
-        .asText.map { text ->
-            def props = new Properties()
-            props.load(new StringReader(text))
-            props
-        }.get()
-
-kotlin {
-    jvmToolchain {
-        languageVersion = JavaLanguageVersion.of(daemonJvm.getProperty('toolchainVersion') as int)
-        // updateDaemonJvm writes the vendor as the name of a JvmVendorSpec constant (ADOPTIUM, AZUL, ...).
-        vendor = JvmVendorSpec."${daemonJvm.getProperty('toolchainVendor')}"
+// Compile Java and Kotlin with the JDK named in gradle/gradle-daemon-jvm.properties (read in the
+// root build.gradle). The daemon already runs on it, so this resolves to the same install and
+// downloads nothing; it is set anyway so the compiler never depends on which JVM happens to host
+// the daemon. The Kotlin compiler takes its JDK and jvmTarget from this toolchain too.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+        vendor = javaVendor
     }
 }
 dependencies {
